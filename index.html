@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b58">
+<title>山頂ログ｜新うつくしま百名山</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --green:#176b58;
+  --light:#e9f7ef;
+  --orange:#ffad42;
+  --pink:#ffe6df;
+  --ink:#263b36;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;
+  background:#f5f8ed;
+  color:var(--ink);
+}
+header {
+  background:linear-gradient(135deg,#145b4c,#36a77c);
+  color:white;
+  padding:27px 18px 25px;
+  border-radius:0 0 28px 28px;
+}
+h1 { margin:0; font-size:29px; letter-spacing:2px; }
+.subtitle { font-size:12px; opacity:.9; margin-top:5px; }
+main { max-width:650px; margin:auto; padding:16px; }
+.panel {
+  background:white;
+  border-radius:20px;
+  padding:17px;
+  margin-bottom:15px;
+  box-shadow:0 4px 15px #294c3810;
+}
+.total {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.big {
+  font-size:39px;
+  font-weight:900;
+  color:var(--green);
+  line-height:1.2;
+}
+.small { font-size:12px; color:#77847e; }
+.progress {
+  height:13px;
+  background:#e8eee8;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:13px;
+}
+.bar {
+  height:100%;
+  width:58%;
+  background:linear-gradient(90deg,#39b77d,#a3d94d);
+  border-radius:20px;
+  transition:width .25s;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:16px;
+  text-align:center;
+}
+.stat {
+  background:#f4f8f1;
+  border-radius:13px;
+  padding:10px 3px;
+}
+.stat strong { display:block; font-size:21px; }
+.regions { display:grid; gap:10px; }
+.region {
+  background:#f7f9f4;
+  border-radius:13px;
+  padding:11px;
+}
+.region-top {
+  display:flex;
+  justify-content:space-between;
+  font-weight:700;
+  font-size:14px;
+}
+.region .progress { height:8px; margin-top:8px; }
+h2 { font-size:17px; margin:0 0 13px; }
+.tabs {
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding-bottom:12px;
+}
+.tab {
+  border:0;
+  border-radius:30px;
+  padding:10px 15px;
+  background:#e7eee7;
+  color:var(--green);
+  font-weight:700;
+  white-space:nowrap;
+  font-size:13px;
+}
+.tab.active { background:var(--green); color:white; }
+.search {
+  width:100%;
+  padding:12px 14px;
+  border:1px solid #dce6dc;
+  border-radius:12px;
+  font-size:15px;
+  outline-color:var(--green);
+  margin-bottom:12px;
+}
+.mountain-list { display:grid; gap:7px; }
+.item {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px;
+  background:#f8faf6;
+  border-radius:13px;
+  min-height:55px;
+  border:1px solid transparent;
+}
+.item.done {
+  background:#eaf7ee;
+  border-color:#c9e9d2;
+}
+.item input {
+  width:23px;
+  height:23px;
+  accent-color:var(--green);
+  flex-shrink:0;
+}
+.number {
+  color:#89968c;
+  font-size:12px;
+  width:25px;
+  flex-shrink:0;
+  font-weight:700;
+}
+.name { font-size:14px; font-weight:650; flex:1; }
+.done .name { color:#62816d; }
+.done .name::after {
+  content:" ✓";
+  color:#27945d;
+}
+.footer {
+  text-align:center;
+  color:#91a098;
+  font-size:11px;
+  padding:15px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏔️ 山頂ログ</h1>
+  <div class="subtitle">新うつくしま百名山 · MY MOUNTAIN RECORD</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="total">
+      <div>
+        <div class="small">100山 制覇への道</div>
+        <div class="big"><span id="rate">58</span><span style="font-size:19px">%</span></div>
+        <div class="small"><span id="done">58</span> / 100 山 登頂達成！</div>
+      </div>
+      <div style="font-size:58px">⛰️</div>
+    </div>
+    <div class="progress"><div class="bar" id="totalBar"></div></div>
+    <div class="stats">
+      <div class="stat">
+        <strong id="doneStat" style="color:#27945d">58</strong>
+        <span class="small">登頂済み</span>
+      </div>
+      <div class="stat">
+        <strong id="leftStat" style="color:#e99b37">42</strong>
+        <span class="small">未登頂</span>
+      </div>
+      <div class="stat">
+        <strong id="allStat">100</strong>
+        <span class="small">総山数</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🗾 地域別 達成状況</h2>
+    <div class="regions" id="regions"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🥾 マイ登頂リスト</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-region="all">すべて</button>
+      <button class="tab" data-region="会津">会津</button>
+      <button class="tab" data-region="中通り">中通り</button>
+      <button class="tab" data-region="浜通り">浜通り</button>
+      <button class="tab" data-region="remaining">未登頂</button>
+    </div>
+    <input class="search" id="search" placeholder="🔍 山名を検索">
+    <div class="mountain-list" id="list"></div>
+  </section>
+
+  <div class="footer">MY 100 MOUNTAINS · 山頂ログ</div>
+</main>
+
+<script>
+const mountains = [
+["西吾妻山",1],["川桁山",0],["磐梯山",1],
+["猫魔ヶ岳・厩岳山(まやたけさん)",1],["雄国山",1],
+["大仏山",0],["鉢伏山・飯森山",0],["黒森山",0],
+["飯豊山",1],["鳥屋山",1],["鏡山",1],["高陽山",0],
+["須刈岳",0],["飯谷山",0],["博士山",0],["三坂山",0],
+["志津倉山",0],["惣山・前山",0],["本名御神楽",0],
+["高森山",0],["蒲生岳",0],["要害山",0],["浅草岳",0],
+["会津朝日岳",0],["御前ヶ岳",0],["明神ヶ岳",0],
+["奴田山",0],["大戸岳",0],["小野岳",0],["中山",0],
+["三本槍岳",1],["流石山・三倉山",1],["斎藤山",0],
+["唐倉山",0],["大博多山",0],["七ヶ岳",0],
+["佐倉山",0],["大嵐山",0],["荒海山",0],
+["田代山・帝釈山",0],["三岩岳",0],["会津駒ヶ岳",1],
+["燧ヶ岳",1],
+
+["萬歳楽山",0],["半田山",1],["信夫山",1],
+["花見山・十万劫山",1],["一切経山・東吾妻山",1],
+["安達太良山",1],["額取山",1],["高旗山",1],
+["笠ヶ森山",0],["高土山",0],["権太倉山",0],
+["二岐山",1],["大白森山",0],["甲子山",0],
+["赤面山",1],["羽山(山舟生)",0],["霊山",1],
+["女神山",0],["花塚山",1],["木幡山",0],
+["口太山",1],["日山",1],["竜子山",0],
+["五十人山",1],["移ヶ岳",1],["鎌倉岳(常葉)",1],
+["片曽根山",1],["高柴山",1],["一盃山",1],
+["宇津峰",1],["蓬田岳",1],["大滝根山",1],
+["羽山(神俣)",1],["矢大臣山",1],["鎌倉岳(竹貫)",1],
+["朝日山",1],["関山",1],["天狗山",1],
+["八溝山",1],["矢祭山",1],["檜山",1],
+
+["鹿狼山",1],["塩手山",1],["虎捕山",1],
+["野手上山",1],["国見山",1],["五社山(川内)",1],
+["五社山(広野)",1],["鬼ヶ城山",1],["三森山",1],
+["二ツ箭山",1],["水石山",1],["湯ノ岳",1],
+["往生山",1],["滝富士",1],["仏具山",1],["明神山",1]
+];
+
+const initial = mountains.map(m => !!m[1]);
+let completed = [...initial];
+
+try {
+  const saved = localStorage.getItem("sancholog-progress");
+  if(saved) {
+    const parsed = JSON.parse(saved);
+    if(Array.isArray(parsed) && parsed.length === 100 &&
+       parsed.every(v => typeof v === "boolean")) completed = parsed;
+  }
+} catch(e) {}
+
+let currentRegion = "all";
+
+function regionOf(index) {
+  if(index < 43) return "会津";
+  if(index < 84) return "中通り";
+  return "浜通り";
+}
+
+function save() {
+  try {
+    localStorage.setItem("sancholog-progress",JSON.stringify(completed));
+  } catch(e) {}
+}
+
+function render() {
+  const total = completed.filter(Boolean).length;
+  const remaining = 100-total;
+  document.getElementById("rate").textContent = total;
+  document.getElementById("done").textContent = total;
+  document.getElementById("doneStat").textContent = total;
+  document.getElementById("leftStat").textContent = remaining;
+  document.getElementById("totalBar").style.width = total+"%";
+
+  const areas = [
+    ["会津",43,0],
+    ["中通り",41,43],
+    ["浜通り",16,84]
+  ];
+
+  document.getElementById("regions").innerHTML =
+    areas.map(([name,count,start]) => {
+      const n = completed.slice(start,start+count).filter(Boolean).length;
+      const rate = Math.round(n/count*100);
+      return `<div class="region">
+        <div class="region-top">
+          <span>${name}地方</span>
+          <span>${n} / ${count}山　${rate}%</span>
+        </div>
+        <div class="progress"><div class="bar" style="width:${rate}%"></div></div>
+      </div>`;
+    }).join("");
+
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const filtered = mountains.map((m,i)=>({m,i}))
+    .filter(({m,i})=>{
+      const area=regionOf(i);
+      const regionOK =
+        currentRegion==="all" ||
+        currentRegion===area ||
+        (currentRegion==="remaining" && !completed[i]);
+      return regionOK && m[0].toLowerCase().includes(query);
+    });
+
+  document.getElementById("list").innerHTML = filtered.map(({m,i})=>`
+    <label class="item ${completed[i]?"done":""}">
+      <input type="checkbox" ${completed[i]?"checked":""}
+        onchange="toggleMountain(${i},this.checked)">
+      <span class="number">${i+1}</span>
+      <span class="name">${m[0]}</span>
+    </label>
+  `).join("") || '<div class="small">該当する山はありません</div>';
+}
+
+function toggleMountain(index,value) {
+  completed[index]=value;
+  save();
+  render();
+}
+
+document.getElementById("tabs").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-region]");
+  if(!btn)return;
+  currentRegion=btn.dataset.region;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+});
+
+document.getElementById("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
