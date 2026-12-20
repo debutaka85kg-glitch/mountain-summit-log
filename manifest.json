@@ -1,0 +1,12 @@
+{
+  "id": "/mountain-summit-log/",
+  "name": "山頂ログ｜新うつくしま百名山",
+  "short_name": "山頂ログ",
+  "description": "新うつくしま百名山の登頂記録を管理するアプリ",
+  "lang": "ja",
+  "start_url": "/mountain-summit-log/",
+  "scope": "/mountain-summit-log/",
+  "display": "standalone",
+  "background_color": "#f5f8ed",
+  "theme_color": "#176b58"
+}
